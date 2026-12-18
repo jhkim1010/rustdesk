@@ -7,6 +7,9 @@ set -euo pipefail
 CONFIG="${CONFIG_RS:-libs/hbb_common/src/config.rs}"
 : "${RENDEZVOUS_SERVER:?RENDEZVOUS_SERVER (서버 주소) Secret이 비어 있습니다}"
 : "${RS_PUB_KEY:?RS_PUB_KEY (공개키) Secret이 비어 있습니다}"
+# Secret에 실수로 들어간 공백·줄바꿈 제거
+RENDEZVOUS_SERVER="$(printf '%s' "$RENDEZVOUS_SERVER" | tr -d '[:space:]')"
+RS_PUB_KEY="$(printf '%s' "$RS_PUB_KEY" | tr -d '[:space:]')"
 
 # 입력값 검사: 따옴표·공백 등 소스를 깨뜨릴 문자가 없어야 함
 if ! [[ $RENDEZVOUS_SERVER =~ ^[A-Za-z0-9.:-]+$ ]]; then
