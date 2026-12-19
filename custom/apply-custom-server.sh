@@ -49,5 +49,30 @@ else
   echo "경고: 기본 보기 방식 줄을 찾지 못해 원래 값을 유지합니다 (빌드는 계속)" >&2
 fi
 
+# 앱 이름: RustDesk → TtokTtok
+# (창 제목·설정 폴더·서비스 이름·macOS 앱 묶음 TtokTtok.app·Windows 설치 파일 이름이 바뀜)
+APP_NAME_NEW="${APP_NAME_NEW:-TtokTtok}"
+export APP_NAME_NEW
+APP_OLD='pub static ref APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned());'
+if grep -qF "$APP_OLD" "$CONFIG"; then
+  perl -i.bak -pe 's/(pub static ref APP_NAME: RwLock<String> = RwLock::new\(")RustDesk(")/$1$ENV{APP_NAME_NEW}$2/' "$CONFIG"
+  rm -f "$CONFIG.bak"
+fi
+grep -qF "RwLock::new(\"$APP_NAME_NEW\".to_owned())" "$CONFIG" || { echo "앱 이름 교체 실패 (config.rs)" >&2; exit 1; }
+
+ROOT="$(cd "$(dirname "$CONFIG")/../../.." && pwd)"
+XCCONFIG="$ROOT/flutter/macos/Runner/Configs/AppInfo.xcconfig"
+if [[ -f $XCCONFIG ]]; then
+  perl -i -pe 's/^PRODUCT_NAME = .*/PRODUCT_NAME = $ENV{APP_NAME_NEW}/' "$XCCONFIG"
+  grep -qx "PRODUCT_NAME = $APP_NAME_NEW" "$XCCONFIG" || { echo "macOS 앱 이름 교체 실패" >&2; exit 1; }
+fi
+PBX="$ROOT/flutter/macos/Runner.xcodeproj/project.pbxproj"
+[[ -f $PBX ]] && perl -i -pe 's/\bRustDesk\.app\b/$ENV{APP_NAME_NEW}.app/g' "$PBX"
+# build.py 가 service 바이너리를 앱 묶음 안에 복사할 때 쓰는 경로
+[[ -f $ROOT/build.py ]] && perl -i -pe 's/\bRustDesk\.app\b/$ENV{APP_NAME_NEW}.app/g if m{build/macos/Build/Products}' "$ROOT/build.py"
+RC="$ROOT/flutter/windows/runner/Runner.rc"
+[[ -f $RC ]] && perl -i -pe 's/"RustDesk Remote Desktop"/"$ENV{APP_NAME_NEW} Remote Desktop"/; s/("ProductName", )"RustDesk"/$1"$ENV{APP_NAME_NEW}"/' "$RC"
+echo "앱 이름: $APP_NAME_NEW"
+
 echo "적용 완료: 서버=$RENDEZVOUS_SERVER"
 grep -nE '^pub const (RENDEZVOUS_SERVERS|RS_PUB_KEY)' "$CONFIG"
