@@ -1411,16 +1411,19 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
                 : null,
           ).marginOnly(left: _kContentHSubMargin - 5);
 
+          // TtokTtok: 똑똑 모드 / 똑똑 + 암호 / 암호만
           final modeKeys = <String>[
-            'password',
             'click',
-            defaultOptionApproveMode
+            defaultOptionApproveMode,
+            'password',
           ];
           final modeValues = [
-            translate('Accept sessions via password'),
             translate('Accept sessions via click'),
             translate('Accept sessions via both'),
+            translate('Accept sessions via password'),
           ];
+          var knockTimeout = bind.mainGetOptionSync(key: 'knock-timeout');
+          if (knockTimeout != '60') knockTimeout = '30';
           var modeInitialKey = model.approveMode;
           if (!modeKeys.contains(modeInitialKey)) {
             modeInitialKey = defaultOptionApproveMode;
@@ -1436,6 +1439,25 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
               initialKey: modeInitialKey,
               onChanged: (key) => model.setApproveMode(key),
             ).marginOnly(left: _kContentHMargin),
+            if (model.approveMode != 'password')
+              _SubLabeledWidget(
+                  context,
+                  'knock_timeout',
+                  SizedBox(
+                    width: 120,
+                    child: ComboBox(
+                      enabled: !locked,
+                      keys: const ['30', '60'],
+                      values: [
+                        '30${translate("knock_seconds")}',
+                        '60${translate("knock_seconds")}',
+                      ],
+                      initialKey: knockTimeout,
+                      onChanged: (key) =>
+                          bind.mainSetOption(key: 'knock-timeout', value: key),
+                    ),
+                  ),
+                  enabled: !locked),
             if (usePassword) radios[0],
             if (usePassword)
               _SubLabeledWidget(

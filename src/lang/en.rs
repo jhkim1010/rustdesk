@@ -296,5 +296,17 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("wayland-drm-tip", "For unattended access on Wayland, try DRM screen capture, or use X11 if it does not work."),
         ("login-wayland-drm-tip", "To access the Wayland login screen, try DRM screen capture or switch it to X11."),
         ("unicode-input-tip", "Capture Unicode text sent by tools such as KeePassXC Auto-Type. Requires input source 1."),
+        // TtokTtok 똑똑 모드 (뒤에 있는 값이 앞의 같은 키를 덮어씀)
+        ("Accept sessions via click", "Knock mode (ID only, they let you in)"),
+        ("Accept sessions via both", "Knock + password"),
+        ("Accept sessions via password", "Password only"),
+        ("Request access to your device", "Knock knock! Someone wants to come in"),
+        ("Please wait for the remote side to accept your session request...", "Knock knock! Waiting for the other side to let you in..."),
+        ("Knock", "Knock"),
+        ("knock_let_in", "Let in"),
+        ("knock_decline", "Decline"),
+        ("knock_auto_decline_in", "Auto-decline in"),
+        ("knock_seconds", "s"),
+        ("knock_timeout", "Auto-decline if no answer in"),
     ].iter().cloned().collect();
 }

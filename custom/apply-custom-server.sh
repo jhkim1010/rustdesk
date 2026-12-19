@@ -74,5 +74,14 @@ RC="$ROOT/flutter/windows/runner/Runner.rc"
 [[ -f $RC ]] && perl -i -pe 's/"RustDesk Remote Desktop"/"$ENV{APP_NAME_NEW} Remote Desktop"/; s/("ProductName", )"RustDesk"/$1"$ENV{APP_NAME_NEW}"/' "$RC"
 echo "앱 이름: $APP_NAME_NEW"
 
+# 똑똑 모드: 기본 접속 승인 방식을 "클릭으로 허락"(approve-mode=click)으로
+DEF_OLD='pub static ref DEFAULT_SETTINGS: RwLock<HashMap<String, String>> = Default::default();'
+DEF_NEW='pub static ref DEFAULT_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(HashMap::from([("approve-mode".to_owned(), "click".to_owned())]));'
+if grep -qF "$DEF_OLD" "$CONFIG"; then
+  DEF_OLD="$DEF_OLD" DEF_NEW="$DEF_NEW" perl -i -pe 's/\Q$ENV{DEF_OLD}\E/$ENV{DEF_NEW}/' "$CONFIG"
+fi
+grep -qF "$DEF_NEW" "$CONFIG" || { echo "똑똑 모드 기본값 적용 실패" >&2; exit 1; }
+echo "기본 승인 방식: 똑똑 모드 (click)"
+
 echo "적용 완료: 서버=$RENDEZVOUS_SERVER"
 grep -nE '^pub const (RENDEZVOUS_SERVERS|RS_PUB_KEY)' "$CONFIG"

@@ -430,6 +430,7 @@ class _CmHeaderState extends State<_CmHeader>
   Client get client => widget.client;
 
   final _time = 0.obs;
+  final _knockWait = 0.obs;
   Timer? _timer;
 
   @override
@@ -438,6 +439,13 @@ class _CmHeaderState extends State<_CmHeader>
     _timer = Timer.periodic(Duration(seconds: 1), (_) {
       if (client.authorized && !client.disconnected) {
         _time.value = _time.value + 1;
+      }
+      // TtokTtok: 대답이 없으면 자동 거절
+      if (!client.authorized && !client.disconnected && knockModeActive()) {
+        _knockWait.value = _knockWait.value + 1;
+        if (_knockWait.value >= knockTimeoutSeconds()) {
+          bind.cmCloseConnection(connId: client.id);
+        }
       }
     });
     // Call onSelected in post frame callback, since we cannot guarantee that the callback will not call setState.
@@ -550,7 +558,16 @@ class _CmHeaderState extends State<_CmHeader>
                         ),
                       )
                   ],
-                ))
+                )),
+                if (!client.authorized &&
+                    !client.disconnected &&
+                    knockModeActive())
+                  Obx(
+                    () => Text(
+                      '${translate("knock_auto_decline_in")} ${max(0, knockTimeoutSeconds() - _knockWait.value)}${translate("knock_seconds")}',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ).marginOnly(top: 4.0)
               ],
             ),
           ),
@@ -865,6 +882,13 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
 
 const double buttonBottomMargin = 8;
 
+// TtokTtok 똑똑 모드: 암호만 모드가 아니면 '똑똑'(허락 요청)으로 동작
+bool knockModeActive() =>
+    bind.mainGetOptionSync(key: kOptionApproveMode) != 'password';
+// 대답이 없으면 자동 거절까지의 초 (설정: knock-timeout, 기본 30)
+int knockTimeoutSeconds() =>
+    int.tryParse(bind.mainGetOptionSync(key: 'knock-timeout')) ?? 30;
+
 class _CmControlPanel extends StatelessWidget {
   final Client client;
 
@@ -1111,7 +1135,7 @@ class _CmControlPanel extends StatelessWidget {
                         handleAccept(context);
                         windowManager.minimize();
                       },
-                      text: 'Accept',
+                      text: 'knock_let_in',
                       textColor: Colors.white,
                     ),
                   ],
@@ -1123,7 +1147,7 @@ class _CmControlPanel extends StatelessWidget {
                 color: Colors.transparent,
                 border: Border.all(color: Colors.grey),
                 onClick: handleDisconnect,
-                text: 'Cancel',
+                text: 'knock_decline',
                 textColor: null,
               ),
             ),

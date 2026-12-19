@@ -834,5 +834,17 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Enable Unicode input", "Habilitar la entrada Unicode"),
         ("unicode-input-tip", "Captura texto Unicode enviado por herramientas como KeePassXC Auto-Type. Requiere la fuente de entrada 1."),
         ("Remote terminal access requires an active desktop session", "Para acceder al terminal de forma remota se necesita una sesión de escritorio activa"),
+        // TtokTtok 똑똑 모드 (뒤에 있는 값이 앞의 같은 키를 덮어씀)
+        ("Accept sessions via click", "Modo Toc toc (solo ID, el otro acepta)"),
+        ("Accept sessions via both", "Toc toc + contraseña"),
+        ("Accept sessions via password", "Solo contraseña"),
+        ("Request access to your device", "¡Toc toc! Alguien quiere entrar a esta computadora"),
+        ("Please wait for the remote side to accept your session request...", "¡Toc toc! Esperando que el otro lado acepte..."),
+        ("Knock", "Toc toc"),
+        ("knock_let_in", "Adelante"),
+        ("knock_decline", "Rechazar"),
+        ("knock_auto_decline_in", "Rechazo automático en"),
+        ("knock_seconds", "s"),
+        ("knock_timeout", "Rechazo automático si no responde en"),
     ].iter().cloned().collect();
 }
