@@ -253,6 +253,27 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      - name: Provide unzip for flutter-action (coolDesk)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then echo "unzip already available"; exit 0; fi
+          d="$RUNNER_TEMP/coolDesk-bin"; mkdir -p "$d"
+          cat > "$d/unzip" <<'EOF'
+          #!/usr/bin/env bash
+          # minimal unzip: unzip [-q] [-o] ARCHIVE [-d DEST]  (Windows bsdtar)
+          a=""; dest="."
+          while [ $# -gt 0 ]; do
+            case "$1" in -d) dest="$2"; shift ;; -*) ;; *) a="$1" ;; esac
+            shift
+          done
+          mkdir -p "$dest"
+          exec /c/Windows/System32/tar.exe -xf "$(cygpath -w "$a")" -C "$(cygpath -w "$dest")"
+          EOF
+          chmod +x "$d/unzip"
+          cygpath -w "$d" >> "$GITHUB_PATH"
+          echo "unzip shim installed at $d"
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
@@ -918,6 +939,27 @@ jobs:
           RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
         run: bash ./custom/apply-custom-server.sh
 
+      - name: Provide unzip for flutter-action (coolDesk)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then echo "unzip already available"; exit 0; fi
+          d="$RUNNER_TEMP/coolDesk-bin"; mkdir -p "$d"
+          cat > "$d/unzip" <<'EOF'
+          #!/usr/bin/env bash
+          # minimal unzip: unzip [-q] [-o] ARCHIVE [-d DEST]  (Windows bsdtar)
+          a=""; dest="."
+          while [ $# -gt 0 ]; do
+            case "$1" in -d) dest="$2"; shift ;; -*) ;; *) a="$1" ;; esac
+            shift
+          done
+          mkdir -p "$dest"
+          exec /c/Windows/System32/tar.exe -xf "$(cygpath -w "$a")" -C "$(cygpath -w "$dest")"
+          EOF
+          chmod +x "$d/unzip"
+          cygpath -w "$d" >> "$GITHUB_PATH"
+          echo "unzip shim installed at $d"
+
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -1111,6 +1153,27 @@ jobs:
           unzip nasm-2.16.03-macosx.zip
           sudo cp nasm-2.16.03/nasm /usr/local/bin/nasm
           nasm --version
+
+      - name: Provide unzip for flutter-action (coolDesk)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then echo "unzip already available"; exit 0; fi
+          d="$RUNNER_TEMP/coolDesk-bin"; mkdir -p "$d"
+          cat > "$d/unzip" <<'EOF'
+          #!/usr/bin/env bash
+          # minimal unzip: unzip [-q] [-o] ARCHIVE [-d DEST]  (Windows bsdtar)
+          a=""; dest="."
+          while [ $# -gt 0 ]; do
+            case "$1" in -d) dest="$2"; shift ;; -*) ;; *) a="$1" ;; esac
+            shift
+          done
+          mkdir -p "$dest"
+          exec /c/Windows/System32/tar.exe -xf "$(cygpath -w "$a")" -C "$(cygpath -w "$dest")"
+          EOF
+          chmod +x "$d/unzip"
+          cygpath -w "$d" >> "$GITHUB_PATH"
+          echo "unzip shim installed at $d"
 
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -1655,6 +1718,27 @@ jobs:
             exit 1
           fi
 
+      - name: Provide unzip for flutter-action (coolDesk)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then echo "unzip already available"; exit 0; fi
+          d="$RUNNER_TEMP/coolDesk-bin"; mkdir -p "$d"
+          cat > "$d/unzip" <<'EOF'
+          #!/usr/bin/env bash
+          # minimal unzip: unzip [-q] [-o] ARCHIVE [-d DEST]  (Windows bsdtar)
+          a=""; dest="."
+          while [ $# -gt 0 ]; do
+            case "$1" in -d) dest="$2"; shift ;; -*) ;; *) a="$1" ;; esac
+            shift
+          done
+          mkdir -p "$dest"
+          exec /c/Windows/System32/tar.exe -xf "$(cygpath -w "$a")" -C "$(cygpath -w "$dest")"
+          EOF
+          chmod +x "$d/unzip"
+          cygpath -w "$d" >> "$GITHUB_PATH"
+          echo "unzip shim installed at $d"
+
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -1950,6 +2034,27 @@ jobs:
           RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
           RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
         run: bash ./custom/apply-custom-server.sh
+
+      - name: Provide unzip for flutter-action (coolDesk)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then echo "unzip already available"; exit 0; fi
+          d="$RUNNER_TEMP/coolDesk-bin"; mkdir -p "$d"
+          cat > "$d/unzip" <<'EOF'
+          #!/usr/bin/env bash
+          # minimal unzip: unzip [-q] [-o] ARCHIVE [-d DEST]  (Windows bsdtar)
+          a=""; dest="."
+          while [ $# -gt 0 ]; do
+            case "$1" in -d) dest="$2"; shift ;; -*) ;; *) a="$1" ;; esac
+            shift
+          done
+          mkdir -p "$dest"
+          exec /c/Windows/System32/tar.exe -xf "$(cygpath -w "$a")" -C "$(cygpath -w "$dest")"
+          EOF
+          chmod +x "$d/unzip"
+          cygpath -w "$d" >> "$GITHUB_PATH"
+          echo "unzip shim installed at $d"
 
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -3320,6 +3425,27 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y wget npm
+
+      - name: Provide unzip for flutter-action (coolDesk)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then echo "unzip already available"; exit 0; fi
+          d="$RUNNER_TEMP/coolDesk-bin"; mkdir -p "$d"
+          cat > "$d/unzip" <<'EOF'
+          #!/usr/bin/env bash
+          # minimal unzip: unzip [-q] [-o] ARCHIVE [-d DEST]  (Windows bsdtar)
+          a=""; dest="."
+          while [ $# -gt 0 ]; do
+            case "$1" in -d) dest="$2"; shift ;; -*) ;; *) a="$1" ;; esac
+            shift
+          done
+          mkdir -p "$dest"
+          exec /c/Windows/System32/tar.exe -xf "$(cygpath -w "$a")" -C "$(cygpath -w "$dest")"
+          EOF
+          chmod +x "$d/unzip"
+          cygpath -w "$d" >> "$GITHUB_PATH"
+          echo "unzip shim installed at $d"
 
       - name: Install flutter
         uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225  # v2.12.0; https://github.com/subosito/flutter-action/issues/277
