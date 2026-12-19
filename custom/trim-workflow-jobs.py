@@ -14,7 +14,7 @@ OFF = [
     "build-for-windows-sciter",
     "build-rustdesk-ios",
     "publish_unsigned",
-    "build-rustdesk-android",
+    
     "build-rustdesk-android-universal",
     "build-rustdesk-linux",
     "build-rustdesk-linux-riscv64",

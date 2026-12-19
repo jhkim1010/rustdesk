@@ -94,8 +94,18 @@ echo "기본 승인 방식: 똑똑 모드 (click)"
 perl -0pi -e 's/(log::info!\("Generated id \{\}", id\);\n\s*)Some\(id\.to_string\(\)\)/${1}Some(format!("t{}", id))/' "$CONFIG"
 perl -0pi -e 's/let new_id = rng\.gen_range\(1_000_000_000\.\.2_000_000_000\)\.to_string\(\);/let new_id = format!("t{}", rng.gen_range(1_000_000_000..2_000_000_000));/' "$CONFIG"
 perl -0pi -e 's/(    pub fn get_id\(\) -> String \{\n        let mut id = CONFIG\.read\(\)\.unwrap\(\)\.id\.clone\(\);\n)/${1}        if !id.is_empty() && !id.starts_with(\x27t\x27) {\n            id = format!("t{}", id);\n            Config::set_id(&id);\n        }\n/' "$CONFIG"
-[ "$(grep -c 'format!("t{}"' "$CONFIG")" = 3 ] || { echo "ID t 접두어 적용 실패" >&2; exit 1; }
+perl -0pi -e 's/return Some\(\n\s*rand::thread_rng\(\)\n\s*\.gen_range\(1_000_000_000\.\.2_000_000_000\)\n\s*\.to_string\(\),\n\s*\);/return Some(format!("t{}", rand::thread_rng().gen_range(1_000_000_000..2_000_000_000)));/' "$CONFIG"
+[ "$(grep -c 'format!("t{}"' "$CONFIG")" = 4 ] || { echo "ID t 접두어 적용 실패" >&2; exit 1; }
 echo "ID 접두어: t"
+
+# Android 앱 이름
+AMANI="$ROOT/flutter/android/app/src/main/AndroidManifest.xml"
+ASTR="$ROOT/flutter/android/app/src/main/res/values/strings.xml"
+if [ -f "$AMANI" ]; then
+  perl -pi -e 's/android:label="RustDesk"/android:label="$ENV{APP_NAME_NEW}"/; s/android:label="RustDesk Input"/android:label="$ENV{APP_NAME_NEW} Input"/' "$AMANI"
+  perl -pi -e 's/RustDesk/$ENV{APP_NAME_NEW}/g' "$ASTR"
+  grep -q "android:label=\"$APP_NAME_NEW\"" "$AMANI" || { echo "Android 앱 이름 변경 실패" >&2; exit 1; }
+fi
 
 echo "적용 완료: 서버=$RENDEZVOUS_SERVER"
 grep -nE '^pub const (RENDEZVOUS_SERVERS|RS_PUB_KEY)' "$CONFIG"

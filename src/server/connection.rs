@@ -8292,6 +8292,10 @@ const TTOK_MSG_DOORS_CLOSED: &str = "ttok_doors_closed";
 const TTOK_MSG_ASLEEP: &str = "ttok_asleep";
 
 fn ttok_knock_active() -> bool {
+    // 휴대폰에는 두 스위치 화면이 없다: 늘 똑똑(허락 창)으로 받는다
+    if cfg!(any(target_os = "android", target_os = "ios")) {
+        return true;
+    }
     let until = Config::get_option("knock-until").parse::<u64>().unwrap_or(0);
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -8301,5 +8305,8 @@ fn ttok_knock_active() -> bool {
 }
 
 fn ttok_trust_active() -> bool {
+    if cfg!(any(target_os = "android", target_os = "ios")) {
+        return Config::has_permanent_password();
+    }
     Config::get_option("trust-mode") == "Y" && Config::has_permanent_password()
 }
