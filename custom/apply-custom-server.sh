@@ -72,6 +72,13 @@ PBX="$ROOT/flutter/macos/Runner.xcodeproj/project.pbxproj"
 [[ -f $ROOT/build.py ]] && perl -i -pe 's/\bRustDesk\.app\b/$ENV{APP_NAME_NEW}.app/g if m{build/macos/Build/Products}' "$ROOT/build.py"
 RC="$ROOT/flutter/windows/runner/Runner.rc"
 [[ -f $RC ]] && perl -i -pe 's/"RustDesk Remote Desktop"/"$ENV{APP_NAME_NEW} Remote Desktop"/; s/("ProductName", )"RustDesk"/$1"$ENV{APP_NAME_NEW}"/' "$RC"
+# macOS 링크 스킴: 앱은 <앱이름 소문자>:// 를 받으므로 Info.plist 의 rustdesk 스킴도 바꾼다
+PLIST="$ROOT/flutter/macos/Runner/Info.plist"
+export SCHEME="$(echo "$APP_NAME_NEW" | tr '[:upper:]' '[:lower:]')"
+if [ -f "$PLIST" ]; then
+  perl -0pi -e 's{(<key>CFBundleURLSchemes</key>\s*<array>\s*<string>)rustdesk(</string>)}{$1$ENV{SCHEME}$2}' "$PLIST"
+  grep -q "<string>$SCHEME</string>" "$PLIST" || { echo "Info.plist URL 스킴 변경 실패"; exit 1; }
+fi
 echo "앱 이름: $APP_NAME_NEW"
 
 # 똑똑 모드: 기본 접속 승인 방식을 "클릭으로 허락"(approve-mode=click)으로
