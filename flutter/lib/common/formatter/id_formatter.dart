@@ -45,6 +45,12 @@ String formatID(String id) {
     suffix = id2.substring(id2.length - 2, id2.length);
     id2 = id2.substring(0, id2.length - 2);
   }
+  // TtokTtok: t+숫자 ID 도 3자리씩 묶어 보여준다 (대문자 T 도 t 로)
+  if (id2.length > 1 &&
+      (id2.startsWith('t') || id2.startsWith('T')) &&
+      int.tryParse(id2.substring(1)) != null) {
+    return 't ${formatID(id2.substring(1))}$suffix';
+  }
   if (int.tryParse(id2) == null) return id;
   String newID = '';
   if (id2.length <= 3) {

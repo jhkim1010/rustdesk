@@ -2611,6 +2611,13 @@ connect(BuildContext context, String id,
     bool? isSharedPassword,
     String loginMethod = ''}) async {
   if (id == '') return;
+  // TtokTtok: ID 는 항상 t 로 시작한다 (숫자만 넣거나 대문자 T 여도 맞춰 준다)
+  {
+    final raw = id.replaceAll(RegExp(r'\s'), '');
+    if (RegExp(r'^[Tt]?\d+$').hasMatch(raw)) {
+      id = 't${raw.replaceFirst(RegExp('^[Tt]'), '')}';
+    }
+  }
   if (!isDesktop || desktopType == DesktopType.main) {
     try {
       if (Get.isRegistered<IDTextEditingController>()) {

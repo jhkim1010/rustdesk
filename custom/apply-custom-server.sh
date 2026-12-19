@@ -90,5 +90,12 @@ fi
 grep -qF "$DEF_NEW" "$CONFIG" || { echo "똑똑 모드 기본값 적용 실패" >&2; exit 1; }
 echo "기본 승인 방식: 똑똑 모드 (click)"
 
+# ID 는 항상 t 로 시작 (새 ID 는 t+숫자, 예전 숫자 ID 는 앞에 t 를 붙여 옮긴다)
+perl -0pi -e 's/(log::info!\("Generated id \{\}", id\);\n\s*)Some\(id\.to_string\(\)\)/${1}Some(format!("t{}", id))/' "$CONFIG"
+perl -0pi -e 's/let new_id = rng\.gen_range\(1_000_000_000\.\.2_000_000_000\)\.to_string\(\);/let new_id = format!("t{}", rng.gen_range(1_000_000_000..2_000_000_000));/' "$CONFIG"
+perl -0pi -e 's/(    pub fn get_id\(\) -> String \{\n        let mut id = CONFIG\.read\(\)\.unwrap\(\)\.id\.clone\(\);\n)/${1}        if !id.is_empty() && !id.starts_with(\x27t\x27) {\n            id = format!("t{}", id);\n            Config::set_id(&id);\n        }\n/' "$CONFIG"
+[ "$(grep -c 'format!("t{}"' "$CONFIG")" = 3 ] || { echo "ID t 접두어 적용 실패" >&2; exit 1; }
+echo "ID 접두어: t"
+
 echo "적용 완료: 서버=$RENDEZVOUS_SERVER"
 grep -nE '^pub const (RENDEZVOUS_SERVERS|RS_PUB_KEY)' "$CONFIG"
