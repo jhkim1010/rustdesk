@@ -36,5 +36,18 @@ grep -qF "pub const RENDEZVOUS_SERVERS: &[&str] = &[\"$RENDEZVOUS_SERVER\"];" "$
   || { echo "서버 주소 교체 실패" >&2; exit 1; }
 grep -qF "pub const RS_PUB_KEY: &str = \"$RS_PUB_KEY\";" "$CONFIG" \
   || { echo "공개키 교체 실패" >&2; exit 1; }
+# 데스크톱 기본 보기 방식: 원본 크기(original) → 창에 맞춤(adaptive)
+# 원본 줄:  keys::OPTION_VIEW_STYLE => self.get_string(key, "original", vec!["adaptive"]),
+VIEW_OLD='keys::OPTION_VIEW_STYLE => self.get_string(key, "original", vec!["adaptive"]),'
+VIEW_NEW='keys::OPTION_VIEW_STYLE => self.get_string(key, "adaptive", vec!["original"]),'
+if grep -qF "$VIEW_OLD" "$CONFIG"; then
+  VIEW_OLD="$VIEW_OLD" VIEW_NEW="$VIEW_NEW" perl -i.bak -pe 's/\Q$ENV{VIEW_OLD}\E/$ENV{VIEW_NEW}/' "$CONFIG"
+  rm -f "$CONFIG.bak"
+  grep -qF "$VIEW_OLD" "$CONFIG" && { echo "기본 보기 방식 교체 실패" >&2; exit 1; }
+  echo "기본 보기 방식: adaptive (창에 맞춤)"
+else
+  echo "경고: 기본 보기 방식 줄을 찾지 못해 원래 값을 유지합니다 (빌드는 계속)" >&2
+fi
+
 echo "적용 완료: 서버=$RENDEZVOUS_SERVER"
 grep -nE '^pub const (RENDEZVOUS_SERVERS|RS_PUB_KEY)' "$CONFIG"
