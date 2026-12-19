@@ -846,5 +846,18 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("knock_auto_decline_in", "자동 거절까지"),
         ("knock_seconds", "초"),
         ("knock_timeout", "대답이 없으면 자동 거절까지"),
+        ("Knock mode", "똑똑 모드"),
+        ("knock_mode_desc_on", "누가 ID로 두드리면 물어봐요. 시간이 다 되면 저절로 꺼져요."),
+        ("knock_mode_desc_off", "켜면 10분 동안만 ID로 두드릴 수 있어요."),
+        ("knock_plus_10", "+10분"),
+        ("trust_mode", "신뢰 모드"),
+        ("trust_mode_desc", "고정 암호를 아는 사람은 묻지 않고 바로 들어와요."),
+        ("trust_mode_need_password", "켜려면 먼저 고정 암호를 정하세요."),
+        ("trust_change_password", "고정 암호 바꾸기"),
+        ("ttok_doors_closed_here", "지금은 아무도 들어올 수 없어요"),
+        ("ttok_doors_closed", "상대 컴퓨터의 똑똑 모드가 꺼져 있어요. TtokTtok에서 똑똑 모드 10분 켜기를 눌러 달라고 부탁하세요."),
+        ("knock_turn_off", "똑똑 모드 끄기"),
+        ("knock_extend", "+10분"),
+        ("knock_turn_on_10", "똑똑 모드 10분 켜기"),
     ].iter().cloned().collect();
 }

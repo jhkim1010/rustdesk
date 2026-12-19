@@ -846,5 +846,18 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("knock_auto_decline_in", "Rechazo automático en"),
         ("knock_seconds", "s"),
         ("knock_timeout", "Rechazo automático si no responde en"),
+        ("Knock mode", "Modo Toc toc"),
+        ("knock_mode_desc_on", "Si alguien toca con su ID, se le pregunta. Se apaga solo al terminar el tiempo."),
+        ("knock_mode_desc_off", "Al activarlo, se puede tocar con el ID durante 10 minutos."),
+        ("knock_plus_10", "+10 min"),
+        ("trust_mode", "Modo de confianza"),
+        ("trust_mode_desc", "Quien conoce la contraseña fija entra directamente, sin preguntar."),
+        ("trust_mode_need_password", "Para activarlo, primero defina una contraseña fija."),
+        ("trust_change_password", "Cambiar contraseña fija"),
+        ("ttok_doors_closed_here", "Ahora nadie puede entrar"),
+        ("ttok_doors_closed", "El modo Toc toc del otro equipo está apagado. Pídale que pulse «Activar Toc toc 10 min» en TtokTtok."),
+        ("knock_turn_off", "Apagar Toc toc"),
+        ("knock_extend", "+10 min"),
+        ("knock_turn_on_10", "Activar Toc toc 10 min"),
     ].iter().cloned().collect();
 }

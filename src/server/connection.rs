@@ -35,7 +35,7 @@ use hbb_common::{
     },
     futures::{SinkExt, StreamExt},
     get_time, get_version_number,
-    password_security::{self as password, ApproveMode},
+    password_security::{self as password},
     sha2::{Digest, Sha256},
     sleep, timeout,
     tokio::{
@@ -2763,7 +2763,11 @@ impl Connection<'_> {
     }
 
     fn validate_password(&mut self, allow_permanent_password: bool) -> bool {
-        if password::temporary_enabled() {
+        // TtokTtok: 매번 바뀌는 암호는 쓰지 않고, 고정 암호는 신뢰 모드가 켜졌을 때만 받는다
+        if !ttok_trust_active() && !allow_permanent_password {
+            return false;
+        }
+        if false && password::temporary_enabled() {
             let password = password::temporary_password();
             if self.validate_password_plain(&password) {
                 self.set_conn_audit_primary_auth(ConnAuditPrimaryAuth::TemporaryPassword);
@@ -3185,9 +3189,21 @@ impl Connection<'_> {
                 crate::get_builtin_option(keys::OPTION_ALLOW_LOGON_SCREEN_PASSWORD) == "Y"
                     && is_logon();
 
-            if (password::approve_mode() == ApproveMode::Click && !allow_logon_screen_password)
-                || password::approve_mode() == ApproveMode::Both && !password::has_valid_password()
-            {
+            // TtokTtok: 똑똑 모드(10분 시한)·신뢰 모드(고정 암호) 두 문으로 판단한다
+            let ttok_knock = ttok_knock_active();
+            let ttok_trust = ttok_trust_active();
+            if !ttok_knock && !ttok_trust && !allow_logon_screen_password {
+                self.send_login_error(TTOK_MSG_DOORS_CLOSED).await;
+                sleep(1.).await;
+                return false;
+            }
+            if !ttok_knock && lr.password.is_empty() {
+                // 똑똑은 꺼져 있고 신뢰 모드만 켜짐: 고정 암호를 물어본다
+                self.send_login_error(crate::client::LOGIN_MSG_PASSWORD_EMPTY)
+                    .await;
+                return true;
+            }
+            if ttok_knock && !ttok_trust && !allow_logon_screen_password {
                 #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 if should_use_terminal_os_login_scope(self.terminal, &lr.os_login.username) {
                     if let Some(keep_alive) = self.prepare_terminal_login_for_authorization().await
@@ -8261,4 +8277,22 @@ mod test {
         assert!(!replaced_by(&conn(3, remote, key(8, "peer")), 2, &mine));
         assert!(!replaced_by(&conn(3, remote, key(7, "other")), 2, &mine));
     }
+}
+
+// ---- TtokTtok: 두 개의 문 ----
+// knock-until: 똑똑 모드가 꺼지는 시각(유닉스 초). 지나면 저절로 꺼진다.
+// trust-mode: "Y" 이고 고정 암호가 있으면 신뢰 모드.
+const TTOK_MSG_DOORS_CLOSED: &str = "ttok_doors_closed";
+
+fn ttok_knock_active() -> bool {
+    let until = Config::get_option("knock-until").parse::<u64>().unwrap_or(0);
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    until > now
+}
+
+fn ttok_trust_active() -> bool {
+    Config::get_option("trust-mode") == "Y" && Config::has_permanent_password()
 }

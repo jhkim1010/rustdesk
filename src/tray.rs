@@ -28,7 +28,7 @@ fn make_tray() -> hbb_common::ResultType<()> {
     use hbb_common::anyhow::Context;
     use tao::event_loop::{ControlFlow, EventLoopBuilder};
     use tray_icon::{
-        menu::{Menu, MenuEvent, MenuItem},
+        menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem},
         TrayIcon, TrayIconBuilder, TrayIconEvent as TrayEvent,
     };
 
@@ -75,6 +75,20 @@ fn make_tray() -> hbb_common::ResultType<()> {
         None
     };
     let open_i = MenuItem::new(translate("Open".to_owned()), true, None);
+    // TtokTtok: 똑똑 모드(10분)·신뢰 모드를 트레이에서 바로 켜고 끈다
+    let (knock_left0, trust0) = ttok_doors_state();
+    let knock_i = MenuItem::new(ttok_knock_label(knock_left0), true, None);
+    let knock_off_i = MenuItem::new(
+        translate("knock_turn_off".to_owned()),
+        knock_left0 > 0,
+        None,
+    );
+    let trust_i = CheckMenuItem::new(translate("trust_mode".to_owned()), true, trust0, None);
+    let ttok_sep = PredefinedMenuItem::separator();
+    tray_menu
+        .append_items(&[&knock_i, &knock_off_i, &trust_i, &ttok_sep])
+        .ok();
+    let mut ttok_last_poll = std::time::Instant::now();
     if let Some(quit_i) = &quit_i {
         tray_menu.append_items(&[&open_i, quit_i]).ok();
     } else {
@@ -187,7 +201,39 @@ fn make_tray() -> hbb_common::ResultType<()> {
             }
         }
 
+        if ttok_last_poll.elapsed() >= std::time::Duration::from_secs(2) {
+            ttok_last_poll = std::time::Instant::now();
+            let (left, trust) = ttok_doors_state();
+            knock_i.set_text(ttok_knock_label(left));
+            knock_off_i.set_enabled(left > 0);
+            trust_i.set_checked(trust);
+            #[cfg(target_os = "macos")]
+            if let Some(t) = _tray_icon.lock().unwrap().as_mut() {
+                if left > 0 {
+                    t.set_title(Some(format!("{}:{:02}", left / 60, left % 60)));
+                } else {
+                    t.set_title(None::<String>);
+                }
+            }
+        }
+
         if let Ok(event) = menu_channel.try_recv() {
+            if event.id == knock_i.id() {
+                let (left, _) = ttok_doors_state();
+                let until = ttok_now() + left + 600;
+                crate::ipc::set_option("knock-until", &until.to_string());
+                ttok_last_poll = std::time::Instant::now() - std::time::Duration::from_secs(5);
+                return;
+            } else if event.id == knock_off_i.id() {
+                crate::ipc::set_option("knock-until", "");
+                ttok_last_poll = std::time::Instant::now() - std::time::Duration::from_secs(5);
+                return;
+            } else if event.id == trust_i.id() {
+                let on = trust_i.is_checked();
+                crate::ipc::set_option("trust-mode", if on { "Y" } else { "" });
+                ttok_last_poll = std::time::Instant::now() - std::time::Duration::from_secs(5);
+                return;
+            }
             if let Some(quit_i) = &quit_i {
                 if event.id == quit_i.id() {
                     /* failed in windows, seems no permission to check system process
@@ -315,4 +361,37 @@ fn load_icon_from_asset() -> Option<image::DynamicImage> {
         }
     }
     None
+}
+
+// ---- TtokTtok: 트레이의 두 문 ----
+fn ttok_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+/// (똑똑 모드 남은 초, 신뢰 모드 켜짐)
+fn ttok_doors_state() -> (u64, bool) {
+    let opts = crate::ipc::get_options();
+    let until = opts
+        .get("knock-until")
+        .and_then(|v| v.parse::<u64>().ok())
+        .unwrap_or(0);
+    let trust = opts.get("trust-mode").map(|v| v == "Y").unwrap_or(false);
+    (until.saturating_sub(ttok_now()), trust)
+}
+
+fn ttok_knock_label(left: u64) -> String {
+    if left > 0 {
+        format!(
+            "{} {}:{:02} · {}",
+            translate("Knock".to_owned()),
+            left / 60,
+            left % 60,
+            translate("knock_extend".to_owned())
+        )
+    } else {
+        translate("knock_turn_on_10".to_owned())
+    }
 }

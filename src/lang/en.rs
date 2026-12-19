@@ -308,5 +308,18 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("knock_auto_decline_in", "Auto-decline in"),
         ("knock_seconds", "s"),
         ("knock_timeout", "Auto-decline if no answer in"),
+        ("Knock mode", "Knock mode"),
+        ("knock_mode_desc_on", "Anyone knocking with your ID is asked first. Turns itself off when time runs out."),
+        ("knock_mode_desc_off", "Turn on to allow knocking by ID for 10 minutes."),
+        ("knock_plus_10", "+10 min"),
+        ("trust_mode", "Trust mode"),
+        ("trust_mode_desc", "People who know the fixed password come in directly, without asking."),
+        ("trust_mode_need_password", "Set a fixed password first to turn this on."),
+        ("trust_change_password", "Change fixed password"),
+        ("ttok_doors_closed_here", "Nobody can come in right now"),
+        ("ttok_doors_closed", "Knock mode is off on the other computer. Ask them to press Knock mode for 10 min in TtokTtok."),
+        ("knock_turn_off", "Turn off knock mode"),
+        ("knock_extend", "+10 min"),
+        ("knock_turn_on_10", "Knock mode for 10 min"),
     ].iter().cloned().collect();
 }

@@ -884,7 +884,7 @@ const double buttonBottomMargin = 8;
 
 // TtokTtok 똑똑 모드: 암호만 모드가 아니면 '똑똑'(허락 요청)으로 동작
 bool knockModeActive() =>
-    bind.mainGetOptionSync(key: kOptionApproveMode) != 'password';
+    true; // TtokTtok: 똑똑 요청은 늘 응답 시간 뒤 자동 거절
 // 대답이 없으면 자동 거절까지의 초 (설정: knock-timeout, 기본 30)
 int knockTimeoutSeconds() =>
     int.tryParse(bind.mainGetOptionSync(key: 'knock-timeout')) ?? 30;

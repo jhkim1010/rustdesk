@@ -1431,52 +1431,29 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
           final usePassword = model.approveMode != 'click';
 
           final isApproveModeFixed = isOptionFixed(kOptionApproveMode);
+          // TtokTtok: 들어오는 방식은 첫 화면의 두 스위치(똑똑 10분·신뢰 모드)로 정한다.
+          // 여기서는 똑똑 응답 시간과 신뢰 모드 고정 암호만 정한다.
           return _Card(title: 'Password', children: [
-            ComboBox(
-              enabled: !locked && !isApproveModeFixed,
-              keys: modeKeys,
-              values: modeValues,
-              initialKey: modeInitialKey,
-              onChanged: (key) => model.setApproveMode(key),
-            ).marginOnly(left: _kContentHMargin),
-            if (model.approveMode != 'password')
-              _SubLabeledWidget(
-                  context,
-                  'knock_timeout',
-                  SizedBox(
-                    width: 120,
-                    child: ComboBox(
-                      enabled: !locked,
-                      keys: const ['30', '60'],
-                      values: [
-                        '30${translate("knock_seconds")}',
-                        '60${translate("knock_seconds")}',
-                      ],
-                      initialKey: knockTimeout,
-                      onChanged: (key) =>
-                          bind.mainSetOption(key: 'knock-timeout', value: key),
-                    ),
-                  ),
-                  enabled: !locked),
-            if (usePassword) radios[0],
-            if (usePassword)
-              _SubLabeledWidget(
-                  context,
-                  'One-time password length',
-                  Row(
-                    children: [
-                      ...lengthRadios,
+            _SubLabeledWidget(
+                context,
+                'knock_timeout',
+                SizedBox(
+                  width: 120,
+                  child: ComboBox(
+                    enabled: !locked,
+                    keys: const ['30', '60'],
+                    values: [
+                      '30${translate("knock_seconds")}',
+                      '60${translate("knock_seconds")}',
                     ],
+                    initialKey: knockTimeout,
+                    onChanged: (key) =>
+                        bind.mainSetOption(key: 'knock-timeout', value: key),
                   ),
-                  enabled: tmpEnabled && !locked),
-            if (usePassword) numericOneTimePassword,
-            if (usePassword) radios[1],
-            if (usePassword && !isChangePermanentPasswordDisabled())
-              _SubButton('Set permanent password', setPasswordDialog,
-                  permEnabled && !locked),
-            // if (usePassword)
-            //   hide_cm(!locked).marginOnly(left: _kContentHSubMargin - 6),
-            if (usePassword) radios[2],
+                ),
+                enabled: !locked),
+            if (!isChangePermanentPasswordDisabled())
+              _SubButton('trust_change_password', setPasswordDialog, !locked),
           ]);
         })));
   }
