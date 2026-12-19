@@ -1454,6 +1454,9 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
                 enabled: !locked),
             if (!isChangePermanentPasswordDisabled())
               _SubButton('trust_change_password', setPasswordDialog, !locked),
+            // TtokTtok: 컴퓨터가 켜질 때 자동으로 시작 (끄면 앱을 열 때까지 잠든다)
+            _OptionCheckBox(context, 'ttok_autostart', 'ttok-no-autostart',
+                reverse: true, enabled: !locked),
           ]);
         })));
   }

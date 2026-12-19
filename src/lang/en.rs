@@ -321,5 +321,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("knock_turn_off", "Turn off knock mode"),
         ("knock_extend", "+10 min"),
         ("knock_turn_on_10", "Knock mode for 10 min"),
+        ("ttok_autostart", "Start automatically when the computer starts (if off, nobody can come in until TtokTtok is opened)"),
+        ("ttok_asleep", "TtokTtok has not been opened on the other computer yet. Ask them to open TtokTtok."),
     ].iter().cloned().collect();
 }

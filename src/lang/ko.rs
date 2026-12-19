@@ -859,5 +859,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("knock_turn_off", "똑똑 모드 끄기"),
         ("knock_extend", "+10분"),
         ("knock_turn_on_10", "똑똑 모드 10분 켜기"),
+        ("ttok_autostart", "컴퓨터가 켜질 때 자동으로 시작 (끄면 TtokTtok을 열 때까지 아무도 들어올 수 없어요)"),
+        ("ttok_asleep", "상대 컴퓨터에서 TtokTtok이 아직 열리지 않았어요. TtokTtok을 열어 달라고 부탁하세요."),
     ].iter().cloned().collect();
 }

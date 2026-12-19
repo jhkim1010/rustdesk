@@ -859,5 +859,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("knock_turn_off", "Apagar Toc toc"),
         ("knock_extend", "+10 min"),
         ("knock_turn_on_10", "Activar Toc toc 10 min"),
+        ("ttok_autostart", "Iniciar automáticamente al encender el equipo (si se desactiva, nadie puede entrar hasta abrir TtokTtok)"),
+        ("ttok_asleep", "TtokTtok todavía no se abrió en el otro equipo. Pídale que abra TtokTtok."),
     ].iter().cloned().collect();
 }

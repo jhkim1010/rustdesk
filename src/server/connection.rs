@@ -3190,6 +3190,12 @@ impl Connection<'_> {
                     && is_logon();
 
             // TtokTtok: 똑똑 모드(10분 시한)·신뢰 모드(고정 암호) 두 문으로 판단한다
+            if Config::get_option("ttok-asleep") == "Y" {
+                // 자동 시작이 꺼져 있고 아직 아무도 TtokTtok 을 열지 않았다
+                self.send_login_error(TTOK_MSG_ASLEEP).await;
+                sleep(1.).await;
+                return false;
+            }
             let ttok_knock = ttok_knock_active();
             let ttok_trust = ttok_trust_active();
             if !ttok_knock && !ttok_trust && !allow_logon_screen_password {
@@ -8283,6 +8289,7 @@ mod test {
 // knock-until: 똑똑 모드가 꺼지는 시각(유닉스 초). 지나면 저절로 꺼진다.
 // trust-mode: "Y" 이고 고정 암호가 있으면 신뢰 모드.
 const TTOK_MSG_DOORS_CLOSED: &str = "ttok_doors_closed";
+const TTOK_MSG_ASLEEP: &str = "ttok_asleep";
 
 fn ttok_knock_active() -> bool {
     let until = Config::get_option("knock-until").parse::<u64>().unwrap_or(0);

@@ -685,6 +685,10 @@ pub async fn start_server(is_server: bool, no_server: bool) {
             }
         }
         crate::common::set_server_running(true);
+        // TtokTtok: 자동 시작을 끈 경우, 서비스가 새로 켜지면(컴퓨터 시작·로그인) 앱을 열 때까지 잠든다
+        if hbb_common::config::Config::get_option("ttok-no-autostart") == "Y" {
+            hbb_common::config::Config::set_option("ttok-asleep".to_owned(), "Y".to_owned());
+        }
         if !cfg!(windows) || crate::is_server() {
             std::thread::spawn(move || {
                 if let Err(err) = crate::ipc::start("") {

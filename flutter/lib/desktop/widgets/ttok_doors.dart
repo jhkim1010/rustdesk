@@ -69,6 +69,10 @@ class _TtokDoorsCardState extends State<TtokDoorsCard> {
   }
 
   Future<void> _refresh() async {
+    // 앱 창이 열려 있으면 깨어 있는 상태다 (자동 시작을 끈 경우 부팅 뒤 잠들어 있다)
+    if (bind.mainGetOptionSync(key: 'ttok-asleep') == 'Y') {
+      await bind.mainSetOption(key: 'ttok-asleep', value: '');
+    }
     final hasPw =
         (await bind.mainGetCommon(key: 'permanent-password-set')) == 'true';
     if (!mounted) return;

@@ -221,6 +221,7 @@ fn make_tray() -> hbb_common::ResultType<()> {
             if event.id == knock_i.id() {
                 let (left, _) = ttok_doors_state();
                 let until = ttok_now() + left + 600;
+                crate::ipc::set_option("ttok-asleep", "");
                 crate::ipc::set_option("knock-until", &until.to_string());
                 ttok_last_poll = std::time::Instant::now() - std::time::Duration::from_secs(5);
                 return;
@@ -230,6 +231,7 @@ fn make_tray() -> hbb_common::ResultType<()> {
                 return;
             } else if event.id == trust_i.id() {
                 let on = trust_i.is_checked();
+                crate::ipc::set_option("ttok-asleep", "");
                 crate::ipc::set_option("trust-mode", if on { "Y" } else { "" });
                 ttok_last_poll = std::time::Instant::now() - std::time::Duration::from_secs(5);
                 return;
