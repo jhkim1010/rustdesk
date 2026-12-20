@@ -91,10 +91,10 @@ grep -qF "$DEF_NEW" "$CONFIG" || { echo "똑똑 모드 기본값 적용 실패" 
 echo "기본 승인 방식: 똑똑 모드 (click)"
 
 # ID 는 항상 t 로 시작 (새 ID 는 t+숫자, 예전 숫자 ID 는 앞에 t 를 붙여 옮긴다)
-perl -0pi -e 's/(log::info!\("Generated id \{\}", id\);\n\s*)Some\(id\.to_string\(\)\)/${1}Some(format!("t{}", id))/' "$CONFIG"
+perl -0pi -e 's/(log::info!\("Generated id \{\}", id\);\r?\n\s*)Some\(id\.to_string\(\)\)/${1}Some(format!("t{}", id))/' "$CONFIG"
 perl -0pi -e 's/let new_id = rng\.gen_range\(1_000_000_000\.\.2_000_000_000\)\.to_string\(\);/let new_id = format!("t{}", rng.gen_range(1_000_000_000..2_000_000_000));/' "$CONFIG"
-perl -0pi -e 's/(    pub fn get_id\(\) -> String \{\n        let mut id = CONFIG\.read\(\)\.unwrap\(\)\.id\.clone\(\);\n)/${1}        if !id.is_empty() && !id.starts_with(\x27t\x27) {\n            id = format!("t{}", id);\n            Config::set_id(&id);\n        }\n/' "$CONFIG"
-perl -0pi -e 's/return Some\(\n\s*rand::thread_rng\(\)\n\s*\.gen_range\(1_000_000_000\.\.2_000_000_000\)\n\s*\.to_string\(\),\n\s*\);/return Some(format!("t{}", rand::thread_rng().gen_range(1_000_000_000..2_000_000_000)));/' "$CONFIG"
+perl -0pi -e 's/(    pub fn get_id\(\) -> String \{\r?\n        let mut id = CONFIG\.read\(\)\.unwrap\(\)\.id\.clone\(\);\r?\n)/${1}        if !id.is_empty() && !id.starts_with(\x27t\x27) {\n            id = format!("t{}", id);\n            Config::set_id(&id);\n        }\n/' "$CONFIG"
+perl -0pi -e 's/return Some\(\r?\n\s*rand::thread_rng\(\)\r?\n\s*\.gen_range\(1_000_000_000\.\.2_000_000_000\)\r?\n\s*\.to_string\(\),\r?\n\s*\);/return Some(format!("t{}", rand::thread_rng().gen_range(1_000_000_000..2_000_000_000)));/' "$CONFIG"
 [ "$(grep -c 'format!("t{}"' "$CONFIG")" = 4 ] || { echo "ID t 접두어 적용 실패" >&2; exit 1; }
 echo "ID 접두어: t"
 
