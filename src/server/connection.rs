@@ -2780,7 +2780,7 @@ impl Connection<'_> {
                 return true;
             }
         }
-        if password::permanent_enabled() || allow_permanent_password {
+        if ttok_trust_active() || allow_permanent_password {
             let print_fallback = || {
                 if allow_permanent_password && !password::permanent_enabled() {
                     log::info!("Permanent password accepted via logon-screen fallback");
