@@ -1049,6 +1049,7 @@ jobs:
 
   build-for-macOS:
     name: ${{ matrix.job.target }}
+    if: ${{ false }}  # hotfix: Windows only
     runs-on: ${{ matrix.job.os }}
     needs: [generate-bridge]
     strategy:
