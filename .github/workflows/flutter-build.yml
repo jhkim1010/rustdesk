@@ -1326,6 +1326,10 @@ jobs:
           CREATE_DMG="$(command -v create-dmg)"
           CREATE_DMG="$(readlink -f "$CREATE_DMG")"
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
+          # TtokTtok: 서명 없이 배포하므로 앱 전체를 ad-hoc 으로 다시 서명한다.
+          # (Flutter 프레임워크의 Team ID 와 앱의 ad-hoc 서명이 달라 실행 즉시 종료되는 문제)
+          codesign --force --deep --sign - ./flutter/build/macos/Build/Products/Release/TtokTtok.app
+          codesign --verify --deep --strict ./flutter/build/macos/Build/Products/Release/TtokTtok.app
           create-dmg --icon "TtokTtok.app" 200 190 --hide-extension "TtokTtok.app" --window-size 800 400 --app-drop-link 600 185 rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg ./flutter/build/macos/Build/Products/Release/TtokTtok.app
 
       - name: Upload unsigned macOS app
