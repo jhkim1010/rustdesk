@@ -1771,6 +1771,21 @@ if exist \"{tmp_path}\\{app_name} Tray.lnk\" del /f /q \"{tmp_path}\\{app_name} 
         "
     );
     let src_exe = cur_exe.clone();
+    let ttok_log_path = ttok_install_log::path();
+    let ttok_log = ttok_log_path.to_string_lossy().to_string();
+    validate_install_value(&ttok_log)?;
+    ttok_install_log::line(&format!(
+        "===== Instalacion {app_name} {} (build {}) =====",
+        crate::VERSION,
+        crate::BUILD_DATE
+    ));
+    ttok_install_log::line(&format!("Ejecutable de origen: {src_exe}"));
+    ttok_install_log::line(&format!("Carpeta de destino: {path}"));
+    ttok_install_log::line(&format!("Ejecutable instalado esperado: {exe}"));
+    ttok_install_log::line(&format!("Opciones: {options} silencioso={silent}"));
+    if let Some(dir) = current_exe.parent() {
+        ttok_install_log::list_dir("Archivos de origen", dir);
+    }
 
     // potential bug here: if run_cmd cancelled, but config file is changed.
     if let Some(lic) = get_license() {
@@ -1816,8 +1831,15 @@ copy /Y \"{tmp_path}\\{app_name} Tray.lnk\" \"%PROGRAMDATA%\\Microsoft\\Windows\
         "
 {uninstall_str}
 chcp 65001
+echo [%date% %time%] [bat] inicio del script elevado >> \"{ttok_log}\"
 md \"{path}\"
+echo [%date% %time%] [bat] copiando archivos a \"{path}\" >> \"{ttok_log}\"
 {copy_exe}
+echo [%date% %time%] [bat] copia terminada, codigo=%errorlevel% >> \"{ttok_log}\"
+{rename_exe}
+dir /b \"{path}\" >> \"{ttok_log}\" 2>&1
+if exist \"{exe}\" echo [%date% %time%] [bat] OK: existe {exe} tras copiar >> \"{ttok_log}\"
+if not exist \"{exe}\" echo [%date% %time%] [bat] ERROR: NO existe {exe} tras copiar >> \"{ttok_log}\"
 reg add {subkey} /f
 reg add {subkey} /f /v DisplayIcon /t REG_SZ /d \"{display_icon}\"
 reg add {subkey} /f /v DisplayName /t REG_SZ /d \"{app_name}\"
@@ -1832,14 +1854,20 @@ reg add {subkey} /f /v VersionBuild /t REG_DWORD /d {version_build}
 reg add {subkey} /f /v UninstallString /t REG_SZ /d \"\\\"{nested_exe}\\\" --uninstall\"
 reg add {subkey} /f /v EstimatedSize /t REG_DWORD /d {size}
 reg add {subkey} /f /v WindowsInstaller /t REG_DWORD /d 0
+echo [%date% %time%] [bat] registro escrito, creando accesos directos >> \"{ttok_log}\"
 {mk_shortcut_commands}
 {uninstall_shortcut_commands}
 {tray_shortcuts}
 {shortcuts}
 copy /Y \"{tmp_path}\\Uninstall {app_name}.lnk\" \"{path}\\\"
+echo [%date% %time%] [bat] accesos directos listos, codigo=%errorlevel% >> \"{ttok_log}\"
 {dels}
 {import_config}
+echo [%date% %time%] [bat] instalando servicio y firewall >> \"{ttok_log}\"
 {after_install}
+echo [%date% %time%] [bat] servicio instalado, codigo=%errorlevel% >> \"{ttok_log}\"
+if exist \"{exe}\" echo [%date% %time%] [bat] OK: existe {exe} al final del script >> \"{ttok_log}\"
+if not exist \"{exe}\" echo [%date% %time%] [bat] ERROR: NO existe {exe} al final del script >> \"{ttok_log}\"
 {sleep}
     ",
         display_icon = shortcut_icon_location.as_deref().unwrap_or(exe.as_str()),
@@ -1849,18 +1877,133 @@ copy /Y \"{tmp_path}\\Uninstall {app_name}.lnk\" \"{path}\\\"
         sleep = if debug { "timeout 300" } else { "" },
         dels = if debug { "" } else { &dels },
         copy_exe = copy_exe_cmd(&src_exe, &exe, &path)?,
+        rename_exe = rename_exe_cmd(&src_exe, &path)?,
         import_config = get_import_config(&exe),
     );
-    run_cmds(
+    ttok_install_log::line("Ejecutando el script de instalacion con permisos de administrador");
+    if let Err(err) = run_cmds(
         InstallCommands {
             script: cmds,
             files: vec![mk_shortcut_file, uninstall_shortcut_file, tray_shortcut_file],
         },
         debug,
         "install",
-    )?;
+    ) {
+        ttok_install_log::line(&format!("ERROR en el script de instalacion: {err:#}"));
+        let where_ = ttok_install_log::fail_copy();
+        return Err(err.context(format!("Registro de instalacion: {where_}")));
+    }
+    ttok_install_log::line("Script de instalacion terminado");
+    ttok_install_log::list_dir("Archivos instalados", std::path::Path::new(&path));
+    if !std::path::Path::new(&exe).exists() {
+        ttok_install_log::line(&format!(
+            "ERROR: no existe {exe} tras copiar (copia fallida o antivirus)"
+        ));
+        let where_ = ttok_install_log::fail_copy();
+        bail!("No se encontro {exe} tras la instalacion.\nRegistro de instalacion: {where_}");
+    }
+    ttok_install_log::line(&format!("OK: existe {exe} tras copiar"));
+    std::thread::sleep(std::time::Duration::from_millis(1500));
+    if !std::path::Path::new(&exe).exists() {
+        ttok_install_log::line(&format!(
+            "ERROR: {exe} existia tras copiar, ya no existe al ejecutar -> posible antivirus"
+        ));
+        let where_ = ttok_install_log::fail_copy();
+        bail!(
+            "{exe} existia tras copiar, ya no existe al ejecutar (posible antivirus).\nRegistro de instalacion: {where_}"
+        );
+    }
+    ttok_install_log::line(&format!("OK: existe {exe} antes de ejecutar; iniciando {app_name}"));
     run_after_run_cmds(silent);
+    std::thread::sleep(std::time::Duration::from_millis(3000));
+    if std::path::Path::new(&exe).exists() {
+        ttok_install_log::line("Instalacion terminada correctamente");
+    } else {
+        ttok_install_log::line(&format!(
+            "ERROR: {exe} existia tras copiar, ya no existe al ejecutar -> posible antivirus"
+        ));
+        let where_ = ttok_install_log::fail_copy();
+        bail!(
+            "{exe} desaparecio despues de iniciar (posible antivirus).\nRegistro de instalacion: {where_}"
+        );
+    }
     Ok(())
+}
+
+/// TtokTtok: registro de instalacion legible sin herramientas de administrador.
+/// C:\\ProgramData\\TtokTtok\\install-log.txt (UTF-8 con BOM), y copia en el Escritorio si falla.
+mod ttok_install_log {
+    use std::io::Write;
+    use std::path::{Path, PathBuf};
+
+    pub fn dir() -> PathBuf {
+        let base = std::env::var("ProgramData").unwrap_or_else(|_| "C:\\ProgramData".to_owned());
+        PathBuf::from(base).join(crate::get_app_name())
+    }
+
+    pub fn path() -> PathBuf {
+        let d = dir();
+        let _ = std::fs::create_dir_all(&d);
+        d.join("install-log.txt")
+    }
+
+    pub fn line(msg: &str) {
+        let p = path();
+        let is_new = !p.exists();
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&p) {
+            if is_new {
+                let _ = f.write_all(b"\xEF\xBB\xBF");
+            }
+            let ts = chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
+            let _ = f.write_all(format!("[{ts}] {msg}\r\n").as_bytes());
+        }
+        hbb_common::log::info!("[install-log] {msg}");
+    }
+
+    pub fn list_dir(title: &str, d: &Path) {
+        match std::fs::read_dir(d) {
+            Ok(entries) => {
+                let mut names: Vec<String> = entries
+                    .filter_map(|e| e.ok())
+                    .map(|e| {
+                        let size = e.metadata().map(|m| m.len()).unwrap_or(0);
+                        format!("{} ({} bytes)", e.file_name().to_string_lossy(), size)
+                    })
+                    .collect();
+                names.sort();
+                line(&format!("{title} en {}: {} elementos", d.display(), names.len()));
+                for n in names.iter().filter(|n| n.to_lowercase().contains(".exe") || n.to_lowercase().contains(".dll")) {
+                    line(&format!("  - {n}"));
+                }
+            }
+            Err(e) => line(&format!("{title}: no se puede leer {}: {e}", d.display())),
+        }
+    }
+
+    /// Copia el registro al Escritorio y devuelve las rutas para mostrarlas.
+    pub fn fail_copy() -> String {
+        let src = path();
+        let mut places = vec![src.display().to_string()];
+        let mut desktops = vec![];
+        if let Ok(home) = std::env::var("USERPROFILE") {
+            desktops.push(PathBuf::from(&home).join("Desktop"));
+            desktops.push(PathBuf::from(&home).join("OneDrive").join("Desktop"));
+            desktops.push(PathBuf::from(&home).join("OneDrive").join("Escritorio"));
+        }
+        if let Ok(public) = std::env::var("PUBLIC") {
+            desktops.push(PathBuf::from(public).join("Desktop"));
+        }
+        for d in desktops {
+            if d.is_dir() {
+                let dst = d.join("TtokTtok-instalacion.txt");
+                if std::fs::copy(&src, &dst).is_ok() {
+                    places.push(dst.display().to_string());
+                    break;
+                }
+            }
+        }
+        places.join("\n")
+    }
 }
 
 pub fn run_after_install() -> ResultType<()> {
