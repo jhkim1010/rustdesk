@@ -543,7 +543,13 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          popd
+          # TtokTtok: 설치 단계가 <앱이름>.exe 를 실행하므로 실행 파일 이름을 바꿔서 묶는다
+          rm -rf ./rustdesk-exe-dist
+          cp -r ./rustdesk ./rustdesk-exe-dist
+          mv ./rustdesk-exe-dist/rustdesk.exe ./rustdesk-exe-dist/TtokTtok.exe
+          pushd ./libs/portable
+          python3 ./generate.py -f ../../rustdesk-exe-dist/ -o . -e ../../rustdesk-exe-dist/TtokTtok.exe
           popd
           mkdir -p ./SignOutput
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
